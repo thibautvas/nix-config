@@ -1,3 +1,34 @@
+local plugins = {
+  ["blink.cmp"] = "saghen",
+  ["blink.lib"] = "saghen",
+  ["fzf-lua"] = "ibhagwan",
+  ["gitsigns.nvim"] = "lewis6991",
+  ["gitutils.nvim"] = "thibautvas",
+  ["kanagawa.nvim"] = "rebelot",
+  ["nvim-web-devicons"] = "nvim-tree",
+  ["oil.nvim"] = "stevearc",
+}
+
+local urls = {}
+for plugin, author in pairs(plugins) do
+  table.insert(urls, ("https://github.com/%s/%s"):format(author, plugin))
+end
+local ok = pcall(function()
+  vim.pack.add(urls)
+end)
+
+if not ok then
+  local exclude = {
+    ["blink.cmp"] = true,
+    ["blink.lib"] = true,
+  }
+  for plugin in pairs(plugins) do
+    if not exclude[plugin] then
+      pcall(vim.cmd.packadd, plugin)
+    end
+  end
+end
+
 vim.opt.timeoutlen = 300
 vim.opt.splitright = true
 vim.opt.splitbelow = true

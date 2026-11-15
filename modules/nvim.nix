@@ -9,6 +9,8 @@
   nixfmt,
   ruff,
   ty,
+  zls,
+  zig,
   wrapNeovimUnstable,
   wrapGit ? false,
   ...
@@ -24,6 +26,7 @@ let
         p.nix
         p.python
         p.sql
+        p.zig
       ];
     in
     [
@@ -43,6 +46,8 @@ let
     nixd
     nixfmt
     lua-language-server
+    zig
+    zls
   ];
 
   gitWrapped = {

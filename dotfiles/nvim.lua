@@ -63,6 +63,10 @@ local servers = {
       },
     },
   },
+  zls = {
+    cmd = { "zls" },
+    filetypes = { "zig" },
+  },
 }
 if vim.lsp.config then
   for name, config in pairs(servers) do
@@ -93,7 +97,7 @@ vim.api.nvim_create_autocmd("LspAttach", {
 
 -- treesitter
 vim.api.nvim_create_autocmd("FileType", {
-  pattern = { "bash", "nix", "python", "sql" },
+  pattern = { "bash", "nix", "python", "sql", "zig" },
   group = vim.api.nvim_create_augroup("treesitter-highlight", { clear = true }),
   callback = function()
     pcall(vim.treesitter.start)

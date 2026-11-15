@@ -155,7 +155,7 @@
           drvPkgs = p.appPkgs // p.flkPkgs;
           drvApps = builtins.mapAttrs (name: drv: {
             type = "app";
-            program = "${drv}/bin/${name}";
+            program = "${drv}/bin/${drv.meta.mainProgram or name}";
           }) drvPkgs;
           localbinApps = lib.genAttrs p.bldPkgs.localbin.passthru.binaries (name: {
             type = "app";

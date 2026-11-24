@@ -4,6 +4,7 @@
 }:
 
 let
+  kbdPath = "/dev/input/by-id/usb-Keychron_Keychron_V4-event-kbd";
   kbdTmpl = builtins.readFile (self + /dotfiles/kmonad.kbd.in);
 
   mkKbd =
@@ -45,9 +46,11 @@ in
         thmMod = "alt";
       };
       ext = mkKbd {
-        device = "/dev/input/by-id/usb-Keychron_Keychron_V4-event-kbd";
+        device = kbdPath;
         thmMod = "met";
       };
     };
   };
+
+  systemd.services.kmonad-ext.unitConfig.ConditionPathExists = kbdPath;
 }

@@ -2,6 +2,7 @@
   lib,
   foot,
   makeFontsConf,
+  jetbrains-mono,
   nerd-fonts,
   writeText,
   symlinkJoin,
@@ -11,13 +12,14 @@
 
 let
   fontCfg = makeFontsConf {
-    fontDirectories = [ nerd-fonts.jetbrains-mono ];
+    fontDirectories = [
+      jetbrains-mono
+      nerd-fonts.symbols-only
+    ];
   };
 
   footCfg = {
-    main = {
-      font = "JetBrainsMono Nerd Font:size=12";
-    };
+    main.font = "JetBrains Mono:size=12,Symbols Nerd Font Mono:size=12";
     colors-dark = {
       foreground = "c5c8c6";
       background = "1d1f21";

@@ -105,12 +105,17 @@ let
     runMp3 =
       let
         shellApp =
-          new:
+          ovr:
           writeShellApplication {
             name = "run-mp3";
             runtimeInputs = [
               fzf
-              (mpv.override new)
+              (mpv.override (
+                {
+                  youtubeSupport = false;
+                }
+                // ovr
+              ))
             ];
             text = ''
               [[ -z "''${PICKER+x}" ]] && PICKER='fzf --reverse --height 7'

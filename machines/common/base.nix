@@ -9,7 +9,9 @@
 let
   inherit (pkgs.stdenv.hostPlatform) system;
 
-  impPkgs = lib.optionals (machine != "guest") [ self.packages.${system}.imp ];
+  impPkgs =
+    lib.optionals (machine != "guest") [ self.packages.${system}.imp ]
+    ++ lib.optionals (machine == "guest") [ self.packages.${system}.nvim ];
 
   gitWrapped = {
     extraPkgs = lib.optionals (machine != "darwin") [ pkgs.gitMinimal ]; # config issue on darwin

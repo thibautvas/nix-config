@@ -53,6 +53,7 @@ let
     "nav-bar > :not(#nav-bar-customization-target)".display = "none";
     "nav-bar-customization-target > :not(#urlbar-container)".display = "none";
     navigator-toolbox.z-index = 3;
+    "tabbrowser-tabpanels .browserContainer".border-block-start = "none";
     urlbar-container = {
       position = "fixed";
       left = "10%";

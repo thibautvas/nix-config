@@ -2,10 +2,10 @@
   description = "nix configuration by thibautvas";
 
   inputs = {
-    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.11";
 
     nix-darwin = {
-      url = "github:nix-darwin/nix-darwin/nix-darwin-26.05";
+      url = "github:nix-darwin/nix-darwin/nix-darwin-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -15,12 +15,17 @@
     };
 
     templates = {
-      url = "github:thibautvas/flake-templates";
+      url = "github:thibautvas/flake-templates/linux";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
     gitutils-nvim = {
       url = "github:thibautvas/gitutils.nvim";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    ebro = {
+      url = "github:thibautvas/ebro";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };
@@ -33,6 +38,7 @@
       home-manager,
       templates,
       gitutils-nvim,
+      ebro,
     }:
     let
       inherit (nixpkgs) lib;
@@ -48,8 +54,6 @@
         let
           pkgs = nixpkgs.legacyPackages.${system};
           vimPkgs = pkgs.extend vimOverlay;
-
-          inherit (pkgs.stdenv) isDarwin;
 
           mkPkgSet = builtins.mapAttrs (
             _: value:
@@ -80,32 +84,23 @@
                 module = ./modules/nvim.nix;
                 pkgs = vimPkgs;
               };
-              ghostty = {
-                module = ./modules/ghostty.nix;
-                extraAttrs = lib.optionalAttrs isDarwin {
-                  ghostty = pkgs.ghostty-bin;
-                };
-              };
               firefox.module = ./modules/firefox.nix;
             }
-            // lib.optionalAttrs isDarwin {
-              aero.module = ./modules/aerospace.nix;
-            }
-            // lib.optionalAttrs (!isDarwin) {
+            // lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
               foot.module = ./modules/foot.nix;
-              Hyprland = {
-                module = ./modules/hyprland.nix;
-                extraAttrs.env = {
-                  browser = "firefox";
-                  terminal = "footclient";
-                  sunset = 2000;
+              river = {
+                module = ./modules/river.nix;
+                extraAttrs = {
+                  inherit (ebro.packages.${system}) river;
+                  ebro = ebro.packages.${system}.ebro.override {
+                    configFile = ./dotfiles/ebro.zig;
+                  };
                 };
               };
             }
           );
 
           bldPkgs = mkPkgSet {
-            kmonad.module = ./modules/kmonad.nix;
             localbin.module = ./modules/localbin.nix;
           };
         }
@@ -186,7 +181,7 @@
           drvPkgs = p.appPkgs // p.flkPkgs;
           drvApps = builtins.mapAttrs (name: drv: {
             type = "app";
-            program = "${drv}/bin/${name}";
+            program = "${drv}/bin/${drv.meta.mainProgram or name}";
           }) drvPkgs;
           localbinApps = lib.genAttrs p.bldPkgs.localbin.passthru.binaries (name: {
             type = "app";

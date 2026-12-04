@@ -10,7 +10,6 @@
   ruff,
   ty,
   wrapNeovimUnstable,
-  symlinkJoin,
   wrapGit ? false,
   ...
 }:
@@ -20,25 +19,23 @@ let
 
   plugins =
     let
-      tsPlugins =
-        p: with p; [
-          bash
-          nix
-          python
-          sql
-        ];
+      tsPlugins = p: [
+        p.bash
+        p.nix
+        p.python
+        p.sql
+      ];
     in
-    with vimPlugins;
     [
-      (nvim-treesitter.withPlugins tsPlugins)
-      nvim-treesitter-textobjects
-      blink-cmp
-      fzf-lua
-      gitsigns-nvim
-      gitutils-nvim
-      image-nvim
-      kanagawa-nvim
-      oil-nvim
+      (vimPlugins.nvim-treesitter.withPlugins tsPlugins)
+      vimPlugins.nvim-treesitter-textobjects
+      vimPlugins.blink-cmp
+      vimPlugins.fzf-lua
+      vimPlugins.gitsigns-nvim
+      vimPlugins.gitutils-nvim
+      vimPlugins.kanagawa-nvim
+      vimPlugins.oil-nvim
+      vimPlugins.nvim-web-devicons
     ];
 
   lspWrapped.extraPkgs = [
@@ -63,30 +60,20 @@ let
 
   wrapperArgs =
     let
-      extraPkgs = lspWrapped.extraPkgs ++ lib.optionals wrapGit gitWrapped.extraPkgs;
-      runtimeScripts = lib.optionalString wrapGit gitWrapped.runtimeScript;
+      extraPath = [
+        "--prefix"
+        "PATH"
+        ":"
+        (lib.makeBinPath (lspWrapped.extraPkgs ++ lib.optionals wrapGit gitWrapped.extraPkgs))
+      ];
+      runtimeScripts = lib.optionals wrapGit [
+        "--run"
+        gitWrapped.runtimeScript
+      ];
     in
-    [
-      "--prefix"
-      "PATH"
-      ":"
-      (lib.makeBinPath extraPkgs)
-      "--run"
-      runtimeScripts
-    ];
-
-  wrappedNvim = wrapNeovimUnstable neovim-unwrapped {
-    inherit luaRcContent plugins wrapperArgs;
-  };
+    extraPath ++ runtimeScripts;
 
 in
-if wrapGit then
-  symlinkJoin {
-    name = "nvim-git";
-    paths = [ wrappedNvim ];
-    postBuild = ''
-      ln -s $out/bin/nvim /$out/bin/nvim-git
-    '';
-  }
-else
-  wrappedNvim
+wrapNeovimUnstable neovim-unwrapped {
+  inherit luaRcContent plugins wrapperArgs;
+}

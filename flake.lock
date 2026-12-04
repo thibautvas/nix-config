@@ -1,5 +1,25 @@
 {
   "nodes": {
+    "ebro": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1795355944,
+        "narHash": "sha256-4w9Td3aekaNWaoXyVfOnO9UpNwwDwZXWdbD9zAMmgZ4=",
+        "owner": "thibautvas",
+        "repo": "ebro",
+        "rev": "4b5ccfd5746f84eeef645e31be0a2a9560fe5f43",
+        "type": "github"
+      },
+      "original": {
+        "owner": "thibautvas",
+        "repo": "ebro",
+        "type": "github"
+      }
+    },
     "gitutils-nvim": {
       "inputs": {
         "nixpkgs": [
@@ -7,11 +27,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1785444343,
-        "narHash": "sha256-dj7hvwVuJqNzO3X5649l3UGCVs3UDNGTL22FW0nME88=",
+        "lastModified": 1796368620,
+        "narHash": "sha256-+cA+8m8Z5McLjfWU+cvlFmxq6hSTIh70IlyNjrxvSMQ=",
         "owner": "thibautvas",
         "repo": "gitutils.nvim",
-        "rev": "4f45c96888089466bb0c10f381662516a4b62689",
+        "rev": "63c713c9763d71cda012dd858cb88aed4b01355c",
         "type": "github"
       },
       "original": {
@@ -48,38 +68,39 @@
         ]
       },
       "locked": {
-        "lastModified": 1783744694,
-        "narHash": "sha256-2cp6N3rrwnGYLTx9l6N+NI+kwrCWxvJUbj5WJhvB29A=",
+        "lastModified": 1796092271,
+        "narHash": "sha256-rL+LM0aPvpwlayCez0zAubzyTWYMXF7yGZdAS7H6qOk=",
         "owner": "nix-darwin",
         "repo": "nix-darwin",
-        "rev": "c3e90c89649b07d1a96e4b9dd6cd0d6e44b91a74",
+        "rev": "79e0e2699ae38a02a723a8e845582281af79ba36",
         "type": "github"
       },
       "original": {
         "owner": "nix-darwin",
-        "ref": "nix-darwin-26.05",
+        "ref": "nix-darwin-26.11",
         "repo": "nix-darwin",
         "type": "github"
       }
     },
     "nixpkgs": {
       "locked": {
-        "lastModified": 1788690626,
-        "narHash": "sha256-+v4I4LawmRD/mVxO7QIAerRrCkElp3YImzWkkUnvOTg=",
+        "lastModified": 1796288735,
+        "narHash": "sha256-T8KUB70oTLD9fjeCP0yS2gNVD4FiVTParnFUtZy42oI=",
         "owner": "nixos",
         "repo": "nixpkgs",
-        "rev": "c25784012c9982bca5b3e0de87e90bbdac8927d3",
+        "rev": "dd3cfcafd3168dacca0c76edcb40f60247041ade",
         "type": "github"
       },
       "original": {
         "owner": "nixos",
-        "ref": "nixos-26.05",
+        "ref": "nixos-26.11",
         "repo": "nixpkgs",
         "type": "github"
       }
     },
     "root": {
       "inputs": {
+        "ebro": "ebro",
         "gitutils-nvim": "gitutils-nvim",
         "home-manager": "home-manager",
         "nix-darwin": "nix-darwin",
@@ -94,15 +115,16 @@
         ]
       },
       "locked": {
-        "lastModified": 1785673931,
-        "narHash": "sha256-+rsZH0gDLc2pUN4jUnNW1MYV0UkUtyKT1UJ3Hhmq8pY=",
+        "lastModified": 1796419676,
+        "narHash": "sha256-+KP/162ln5T1IIDdZI4tkNQuLx05C0sQ+PNrN6c4o9U=",
         "owner": "thibautvas",
         "repo": "flake-templates",
-        "rev": "167c9c3f3d3184a55542eeab056ef23b51b037f6",
+        "rev": "75dd74a262f6b8d4bc32d0976ceb1437e29c3560",
         "type": "github"
       },
       "original": {
         "owner": "thibautvas",
+        "ref": "linux",
         "repo": "flake-templates",
         "type": "github"
       }

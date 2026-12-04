@@ -1,5 +1,3 @@
----@diagnostic disable: undefined-global
-
 vim.opt.timeoutlen = 300
 vim.opt.splitright = true
 vim.opt.splitbelow = true
@@ -9,7 +7,7 @@ vim.opt.number = true
 vim.opt.wrap = false
 vim.opt.signcolumn = "yes"
 vim.opt.laststatus = 0
-vim.opt.scrolloff = 10
+vim.opt.scrolloff = 2
 vim.api.nvim_create_autocmd("TextYankPost", {
   group = vim.api.nvim_create_augroup("highlight-yank", { clear = true }),
   callback = function()
@@ -58,6 +56,7 @@ local servers = {
   lua_ls = {
     cmd = { "lua-language-server" },
     filetypes = { "lua" },
+    root_markers = { ".luarc.json", ".git" },
     settings = {
       Lua = {
         format = { enable = true },
@@ -226,8 +225,11 @@ init("gitutils", function(gu)
   vim.keymap.set("n", "<leader>hc", gu.commit, { desc = "Gitutils commit" })
   vim.keymap.set("n", "<leader>he", gu.extend, { desc = "Gitutils extend" })
   vim.keymap.set("n", "<leader>hb", gu.checkout, { desc = "Gitutils checkout" })
-  vim.keymap.set("n", "<leader>hx", gu.rebase, { desc = "Gitutils interactive rebase" })
-  vim.keymap.set("n", "<leader>hv", gu.continue, { desc = "Gitutils rebase continue" })
+  vim.keymap.set("n", "<leader>hx", function()
+    local rebase_dir = vim.fn.systemlist({ "git", "rev-parse", "--git-path", "rebase-merge" })[1]
+    local rebasing = vim.fn.isdirectory(rebase_dir) == 1
+    (rebasing and gu.continue or gu.rebase)()
+  end, { desc = "Gitutils interactive rebase" })
 
   vim.keymap.set("n", "<leader>hf", function()
     require("gitsigns").stage_hunk(nil, {}, gu.extend)
@@ -244,28 +246,12 @@ init("gitutils", function(gu)
   vim.keymap.set("n", "[g", function()
     gu.qf_diff("prev")
   end, { desc = "Gitutils prev diff" })
-end)
-
-
--- image.nvim
-init("image", function(ig)
-  ig.setup({ processor = "magick_rock" })
-
-  vim.api.nvim_create_autocmd("FileType", {
-    pattern = "image_nvim",
-    callback = function()
-      vim.opt_local.fillchars:append({ eob = " " })
-    end,
-  })
-
-  vim.api.nvim_create_autocmd("FileType", {
-    pattern = "fzf",
-    callback = function()
-      if #ig.get_images() > 0 then
-        ig.clear()
-      end
-    end,
-  })
+  vim.keymap.set("n", "[s", function()
+    gu.diffpast("prev")
+  end, { desc = "Gitutils older commit diff" })
+  vim.keymap.set("n", "]s", function()
+    gu.diffpast("next")
+  end, { desc = "Gitutils newer commit diff" })
 end)
 
 

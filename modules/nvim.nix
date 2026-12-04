@@ -38,6 +38,7 @@ let
       vimPlugins.gitutils-nvim
       vimPlugins.kanagawa-nvim
       vimPlugins.oil-nvim
+      vimPlugins.nvim-web-devicons
     ];
 
   lspWrapped.extraPkgs = [

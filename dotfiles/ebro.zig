@@ -67,7 +67,7 @@ pub const binds = [_]ebro.Bind{
     .{ .mods = super, .keysym = 'c', .action = .close },
     .{ .mods = super, .keysym = 'm', .action = .exit },
     .{ .mods = super, .keysym = 'q', .action = .{ .spawn = "hyprlock" } },
-    .{ .mods = alt_shift, .keysym = '0', .action = .{ .spawn = "kanshi-toggle" } },
+    .{ .mods = super, .keysym = '0', .action = .{ .spawn = "kanshi-toggle" }, .locked = true },
 
     .{ .mods = super, .keysym = 's', .action = .{ .spawn = "grim -g \"$(slurp)\" $HOME/Pictures/screenshot-$(date +%Y%m%d-%H%M%S).png" } },
     .{ .mods = super_shift, .keysym = 's', .action = .{ .spawn = "grim $HOME/Pictures/screenshot-$(date +%Y%m%d-%H%M%S).png" } },

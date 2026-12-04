@@ -42,10 +42,10 @@ let
 
   kanshiToggle = writeShellScriptBin "kanshi-toggle" ''
     case "$(kanshictl status)" in
-      *'"docked"'*) next=docked-dual ;;
-      *'"docked-dual"'*) next=docked ;;
-      *'"laptop"'*) next=laptop-off ;;
-      *'"laptop-off"'*) next=laptop ;;
+      *docked) next=docked-dual ;;
+      *docked-dual) next=docked ;;
+      *laptop) next=laptop-off ;;
+      *laptop-off) next=laptop ;;
       *) exit 1 ;;
     esac
     exec kanshictl switch "$next"

@@ -2,16 +2,15 @@
   description = "nix configuration by thibautvas";
 
   inputs = {
-    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.05";
-    nixpkgs-unstable.url = "github:nixos/nixpkgs/nixos-unstable";
+    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.11";
 
     nix-darwin = {
-      url = "github:nix-darwin/nix-darwin/nix-darwin-26.05";
+      url = "github:nix-darwin/nix-darwin/nix-darwin-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
     templates = {
-      url = "github:thibautvas/flake-templates";
+      url = "github:thibautvas/flake-templates/linux";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -22,7 +21,7 @@
 
     ebro = {
       url = "github:thibautvas/ebro";
-      inputs.nixpkgs.follows = "nixpkgs-unstable";
+      inputs.nixpkgs.follows = "nixpkgs";
     };
   };
 
@@ -30,7 +29,6 @@
     {
       self,
       nixpkgs,
-      nixpkgs-unstable,
       nix-darwin,
       templates,
       gitutils-nvim,
@@ -50,8 +48,6 @@
         let
           pkgs = nixpkgs.legacyPackages.${system};
           vimPkgs = pkgs.extend vimOverlay;
-
-          inherit (pkgs.stdenv) isDarwin;
 
           mkPkgSet = builtins.mapAttrs (
             _: value:
@@ -84,7 +80,7 @@
               };
               firefox.module = ./modules/firefox.nix;
             }
-            // lib.optionalAttrs (!isDarwin) {
+            // lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
               foot.module = ./modules/foot.nix;
               river = {
                 module = ./modules/river.nix;
@@ -93,7 +89,6 @@
                   ebro = ebro.packages.${system}.ebro.override {
                     configFile = ./dotfiles/ebro.zig;
                   };
-                  inherit (nixpkgs-unstable.legacyPackages.${system}) hypridle;
                 };
               };
             }

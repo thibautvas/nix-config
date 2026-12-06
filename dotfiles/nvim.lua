@@ -16,12 +16,6 @@ vim.api.nvim_create_autocmd("TextYankPost", {
 })
 vim.opt.expandtab = true
 vim.opt.shiftwidth = 2
-vim.api.nvim_create_autocmd("FileType", {
-  pattern = { "python" },
-  callback = function()
-    vim.opt_local.shiftwidth = 4
-  end,
-})
 vim.opt.inccommand = "split"
 vim.opt.undofile = true
 vim.opt.ignorecase = true
@@ -93,10 +87,62 @@ vim.api.nvim_create_autocmd("LspAttach", {
 
 -- treesitter
 vim.api.nvim_create_autocmd("FileType", {
-  pattern = { "bash", "nix", "python", "sql" },
-  group = vim.api.nvim_create_augroup("treesitter-highlight", { clear = true }),
   callback = function()
     pcall(vim.treesitter.start)
+  end,
+})
+
+local function find_node(spec)
+  local types = type(spec[1]) == "string" and { spec[1] } or spec[1]
+  local node = vim.treesitter.get_node()
+  while node and not vim.list_contains(types, node:type()) do
+    node = node:parent()
+  end
+  if spec[2] then
+    node = node:field(spec[2])[1]
+  end
+  return node
+end
+
+local function select_node(node)
+  local sr, sc, er, ec = node:range()
+  if vim.fn.mode() ~= "v" then
+    vim.cmd.normal({ "v", bang = true })
+  end
+  vim.api.nvim_win_set_cursor(0, { sr + 1, sc })
+  vim.cmd.normal({ "o", bang = true })
+  vim.api.nvim_win_set_cursor(0, { er + 1, ec - 1 })
+end
+
+local textobjects = {
+  sql = {
+    iq = { "statement", desc = "inner query" },
+    at = { "select", desc = "outer select" },
+    it = { "select_expression", desc = "inner select" },
+    ac = { "where", desc = "outer where" },
+    ic = { "where", "predicate", desc = "inner where" },
+  },
+}
+
+for lang, types in pairs({
+  lua = { "function_declaration", "function_definition" },
+  nix = "function_expression",
+  python = { "function_definition", "lambda" },
+}) do
+  textobjects[lang] = {
+    af = { types, desc = "outer function" },
+    ["if"] = { types, "body", desc = "inner function" },
+  }
+end
+
+vim.api.nvim_create_autocmd("FileType", {
+  pattern = vim.tbl_keys(textobjects),
+  callback = function(ev)
+    for key, spec in pairs(textobjects[ev.match]) do
+      vim.keymap.set({ "o", "x" }, key, function()
+        select_node(find_node(spec))
+      end, { buffer = ev.buf, desc = "Treesitter select " .. spec.desc })
+    end
   end,
 })
 
@@ -113,19 +159,6 @@ end
 -- 0.12 experimental feature
 init("vim._core.ui2", function(ui2)
   ui2.enable()
-end)
-
-
--- nvim-treesitter-textobjects
-init("nvim-treesitter-textobjects", function()
-  for textobject, keymap in pairs({
-    ["@function.inner"] = "if",
-    ["@function.outer"] = "af",
-  }) do
-    vim.keymap.set({ "o", "x" }, keymap, function()
-      require("nvim-treesitter-textobjects.select").select_textobject(textobject, "textobjects")
-    end, { desc = "Treesitter select " .. textobject })
-  end
 end)
 
 

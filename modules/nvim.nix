@@ -28,7 +28,6 @@ let
     in
     [
       (vimPlugins.nvim-treesitter.withPlugins tsPlugins)
-      vimPlugins.nvim-treesitter-textobjects
       vimPlugins.blink-cmp
       vimPlugins.fzf-lua
       vimPlugins.gitsigns-nvim

@@ -138,17 +138,35 @@ end)
 -- fzf-lua
 init("fzf-lua", function(fl)
   fl.setup({
-    winopts = {
-      scrollbar = { hidden = true },
+    winopts = { split = "enew" },
+    buffers = {
+      winopts = {
+        preview = { hidden = true },
+      }
     },
-    buffers = { previewer = false },
     files = {
       cwd_prompt = false,
-      previewer = false,
+      winopts = {
+        preview = { hidden = true },
+      },
     },
-    keymap = {
-      fzf = { ["ctrl-q"] = "select-all+accept" },
-    },
+    keymap = function()
+      local t = {
+        builtin = {},
+        fzf = { ["ctrl-q"] = "select-all+accept" },
+      }
+      for key, action in pairs({
+        r = "toggle-preview",
+        j = "preview-down",
+        k = "preview-up",
+        d = "preview-page-down",
+        u = "preview-page-up",
+      }) do
+        t.builtin["<C-" .. key .. ">"] = action
+        t.fzf["ctrl-" .. key] = action
+      end
+      return t
+    end
   })
 
   vim.keymap.set("n", "<leader>fd", fl.files, { desc = "FzfLua files" })
@@ -160,23 +178,6 @@ init("fzf-lua", function(fl)
   vim.keymap.set("n", "<leader>fa", function()
     fl.files({ cwd = work_dir })
   end, { desc = "FzfLua WORK_DIR files" })
-
-  vim.keymap.set("n", "<leader>fp", function()
-    fl.fzf_exec("fd -t d -H -L --base-directory " .. work_dir .. " '^\\.git$' -x dirname {}", {
-      winopts = { title = " Projects " },
-      actions = {
-        ["default"] = function(selected)
-          if selected[1] then
-            local dir = table.concat({
-              work_dir,
-              vim.fn.fnameescape(selected[1]),
-            }, "/")
-            vim.cmd("cd " .. dir)
-          end
-        end,
-      },
-    })
-  end, { desc = "FzfLua change directory" })
 end)
 
 

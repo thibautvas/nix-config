@@ -40,6 +40,7 @@ let
       bright6 = "70c0b1";
       bright7 = "eaeaea";
     };
+    key-bindings.pipe-scrollback = "[sh -c 'f=$(mktemp); cat > \"$f\"; footclient nvim + \"$f\"'] Control+Shift+j";
   };
 
   footCfgPath = writeText "foot.ini" (lib.generators.toINI { } footCfg);

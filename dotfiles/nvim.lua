@@ -57,6 +57,10 @@ local servers = {
       },
     },
   },
+  zls = {
+    cmd = { "zls" },
+    filetypes = { "zig" },
+  },
 }
 if vim.lsp.config then
   for name, config in pairs(servers) do
@@ -134,6 +138,7 @@ for lang, types in pairs({
   lua = { "function_declaration", "function_definition" },
   nix = { "function_expression" },
   python = { "function_definition", "lambda" },
+  zig = { "function_declaration" },
 }) do
   textobjects[lang] = {
     af = { types, desc = "outer function" },

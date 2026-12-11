@@ -11,6 +11,8 @@
   ty,
   wrapNeovimUnstable,
   wrapGit ? false,
+  zig,
+  zls,
   ...
 }:
 
@@ -21,6 +23,7 @@ let
     p.nix
     p.python
     p.sql
+    p.zig
   ];
 
   tsPlugins = builtins.concatMap (p: [
@@ -44,6 +47,8 @@ let
     nixd
     nixfmt
     lua-language-server
+    zig
+    zls
   ];
 
   gitWrapped = {

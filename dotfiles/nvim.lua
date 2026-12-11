@@ -93,15 +93,21 @@ vim.api.nvim_create_autocmd("FileType", {
 })
 
 local function find_node(spec)
-  local types = type(spec[1]) == "string" and { spec[1] } or spec[1]
   local node = vim.treesitter.get_node()
-  while node and not vim.list_contains(types, node:type()) do
+  local target = nil
+  local s, e = vim.fn.getpos("v"), vim.fn.getpos(".")
+  while node do
+    if vim.list_contains(spec[1], node:type()) then
+      target = spec[2] and node:field(spec[2])[1] or node
+      local sr, sc, er, ec = target:range()
+      local selected = s[2] == sr + 1 and s[3] == sc + 1 and e[2] == er + 1 and e[3] == ec
+      if not (vim.fn.mode() == "v" and selected) then
+        return target
+      end
+    end
     node = node:parent()
   end
-  if spec[2] then
-    node = node:field(spec[2])[1]
-  end
-  return node
+  return target
 end
 
 local function select_node(node)
@@ -126,7 +132,7 @@ local textobjects = {
 
 for lang, types in pairs({
   lua = { "function_declaration", "function_definition" },
-  nix = "function_expression",
+  nix = { "function_expression" },
   python = { "function_definition", "lambda" },
 }) do
   textobjects[lang] = {

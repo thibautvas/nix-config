@@ -17,25 +17,26 @@
 let
   luaRcContent = builtins.readFile (self + /dotfiles/nvim.lua);
 
-  plugins =
-    let
-      tsPlugins = p: [
-        p.bash
-        p.nix
-        p.python
-        p.sql
-      ];
-    in
-    [
-      (vimPlugins.nvim-treesitter.withPlugins tsPlugins)
-      vimPlugins.blink-cmp
-      vimPlugins.fzf-lua
-      vimPlugins.gitsigns-nvim
-      vimPlugins.gitutils-nvim
-      vimPlugins.kanagawa-nvim
-      vimPlugins.oil-nvim
-      vimPlugins.nvim-web-devicons
-    ];
+  tsLang = p: [
+    p.nix
+    p.python
+    p.sql
+  ];
+
+  tsPlugins = builtins.concatMap (p: [
+    p
+    p.associatedQuery
+  ]) (tsLang vimPlugins.nvim-treesitter-parsers);
+
+  plugins = tsPlugins ++ [
+    vimPlugins.blink-cmp
+    vimPlugins.fzf-lua
+    vimPlugins.gitsigns-nvim
+    vimPlugins.gitutils-nvim
+    vimPlugins.kanagawa-nvim
+    vimPlugins.oil-nvim
+    vimPlugins.nvim-web-devicons
+  ];
 
   lspWrapped.extraPkgs = [
     ty

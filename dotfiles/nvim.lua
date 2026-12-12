@@ -201,7 +201,9 @@ end)
 
 -- blink.cmp
 init("blink.cmp", function(bc)
-  bc.setup()
+  bc.setup({
+    fuzzy = { implementation = "prefer_rust" },
+  })
 end)
 
 

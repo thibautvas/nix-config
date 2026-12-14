@@ -93,11 +93,12 @@ vim.api.nvim_create_autocmd("FileType", {
 })
 
 local function find_node(spec)
+  local types = type(spec[1]) == "string" and { spec[1] } or spec[1]
   local node = vim.treesitter.get_node()
   local target = nil
   local s, e = vim.fn.getpos("v"), vim.fn.getpos(".")
   while node do
-    if vim.list_contains(spec[1], node:type()) then
+    if vim.list_contains(types, node:type()) then
       target = spec[2] and node:field(spec[2])[1] or node
       local sr, sc, er, ec = target:range()
       local selected = s[2] == sr + 1 and s[3] == sc + 1 and e[2] == er + 1 and e[3] == ec

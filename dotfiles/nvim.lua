@@ -254,13 +254,6 @@ end)
 
 -- gitutils.nvim
 init("gitutils", function(gu)
-  gu.setup()
-
-  vim.api.nvim_create_autocmd({ "VimEnter", "DirChanged" }, {
-    pattern = "*",
-    callback = require("gitutils.helpers").refresh_head,
-  })
-
   vim.opt.rulerformat = "%50(%{g:gitutils_head}%= %l,%c%)"
 
   vim.keymap.set("n", "<leader>hc", gu.commit, { desc = "Gitutils commit" })
@@ -282,10 +275,10 @@ init("gitutils", function(gu)
   vim.keymap.set("n", "<leader>ht", gu.diffthis, { desc = "Gitutils diff buffer" })
   vim.keymap.set("n", "<leader>hg", gu.diff, { desc = "Gitutils diff repo" })
   vim.keymap.set("n", "]g", function()
-    gu.qf_diff("next")
+    gu.qf_diff("next", vim.v.count1)
   end, { desc = "Gitutils next diff" })
   vim.keymap.set("n", "[g", function()
-    gu.qf_diff("prev")
+    gu.qf_diff("prev", vim.v.count1)
   end, { desc = "Gitutils prev diff" })
   vim.keymap.set("n", "[s", function()
     gu.diffpast("prev")

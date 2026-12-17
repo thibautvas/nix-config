@@ -223,30 +223,30 @@ end)
 
 -- gitsigns.nvim
 init("gitsigns", function(gs)
-  for dir, keymap in pairs({
-    next = "<M-h>",
-    prev = "<M-H>",
+  for key, direction in pairs({
+    ["[g"] = "prev",
+    ["]g"] = "next",
   }) do
-    vim.keymap.set({ "n", "v" }, keymap, function()
-      gs.nav_hunk(dir, { target = "all" }, function()
-        vim.cmd("norm! zz")
+    vim.keymap.set({ "n", "x" }, key, function()
+      gs.nav_hunk(direction, { target = "all" }, function()
+        vim.cmd.normal({ "zz", bang = true })
       end)
-    end, { desc = "Gitsigns " .. dir .. " hunk" })
+    end, { desc = "Gitsigns " .. direction .. " hunk" })
   end
 
-  for action, keymap in pairs({
-    stage = "<leader>ha",
-    reset = "<leader>hr",
+  for key, action in pairs({
+    ["<leader>ha"] = "stage",
+    ["<leader>hr"] = "reset",
   }) do
-    vim.keymap.set("n", keymap, gs[action .. "_hunk"], {
+    vim.keymap.set("n", key, gs[action .. "_hunk"], {
       desc = "Gitsigns " .. action .. " hunk",
     })
-    vim.keymap.set("v", keymap, function()
+    vim.keymap.set("x", key, function()
       gs[action .. "_hunk"]({ vim.fn.line("."), vim.fn.line("v") })
     end, { desc = "Gitsigns " .. action .. " hunk (visual)" })
   end
 
-  vim.keymap.set("n", "<leader>hd", gs.preview_hunk_inline, { desc = "Gitsigns diff hunk" })
+  vim.keymap.set("n", "<leader>hv", gs.preview_hunk_inline, { desc = "Gitsigns preview hunk" })
 
   vim.keymap.set({ "o", "x" }, "ih", gs.select_hunk, { desc = "Gitsigns select hunk" })
 end)
@@ -268,23 +268,23 @@ init("gitutils", function(gu)
   vim.keymap.set("n", "<leader>hf", function()
     require("gitsigns").stage_hunk(nil, {}, gu.extend)
   end, { desc = "Gitsigns stage and Gitutils extend" })
-  vim.keymap.set("v", "<leader>hf", function()
+  vim.keymap.set("x", "<leader>hf", function()
     require("gitsigns").stage_hunk({ vim.fn.line("."), vim.fn.line("v") }, {}, gu.extend)
   end, { desc = "Gitsigns stage and Gitutils extend" })
 
   vim.keymap.set("n", "<leader>ht", gu.diffthis, { desc = "Gitutils diff buffer" })
-  vim.keymap.set("n", "<leader>hg", gu.diff, { desc = "Gitutils diff repo" })
-  vim.keymap.set("n", "]g", function()
-    gu.qf_diff("next", vim.v.count1)
-  end, { desc = "Gitutils next diff" })
-  vim.keymap.set("n", "[g", function()
+  vim.keymap.set("n", "<leader>hd", gu.diff, { desc = "Gitutils diff repo" })
+  vim.keymap.set("n", "[f", function()
     gu.qf_diff("prev", vim.v.count1)
   end, { desc = "Gitutils prev diff" })
+  vim.keymap.set("n", "]f", function()
+    gu.qf_diff("next", vim.v.count1)
+  end, { desc = "Gitutils next diff" })
   vim.keymap.set("n", "[s", function()
-    gu.diffpast("prev")
+    gu.diffpast("prev", vim.v.count1)
   end, { desc = "Gitutils older commit diff" })
   vim.keymap.set("n", "]s", function()
-    gu.diffpast("next")
+    gu.diffpast("next", vim.v.count1)
   end, { desc = "Gitutils newer commit diff" })
 end)
 

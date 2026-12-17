@@ -27,11 +27,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797374129,
-        "narHash": "sha256-O/Iz6S3EyHMqnwFPyAWWaRLhdlw6YVQcnXlzQGoSxXw=",
+        "lastModified": 1797547887,
+        "narHash": "sha256-sFtz9OLfGic5gbiLEtbty4rmm2J+3dUhalaz1K9lfAo=",
         "owner": "thibautvas",
         "repo": "gitutils.nvim",
-        "rev": "280b1fa451f2c49aee9fa43cac1602501bed105f",
+        "rev": "27a065b5fbb2a4c1e3c8a44a78e02ba26b1d3cc9",
         "type": "github"
       },
       "original": {
